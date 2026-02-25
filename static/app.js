@@ -208,7 +208,9 @@
 
   function territoryStyle(ownerColor) {
     return `
-      background: rgba(15, 23, 42, 0.92);
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.28)),
+        ${ownerColor};
       border-color: ${ownerColor};
     `;
   }

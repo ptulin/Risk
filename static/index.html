@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Risk Online</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="/games/risk/styles.css">
 </head>
 <body>
   <main class="app">
     <header class="top">
+      <p class="kicker">Global Strategy Command</p>
       <h1>Risk Online</h1>
-      <p class="subtitle">Risk-inspired online strategy for 2-6 players</p>
+      <p class="subtitle">Conquer territories. Outplay rivals. Hold the world.</p>
     </header>
 
     <section id="setup" class="panel">
       <h2>Join or Create Room</h2>
       <div class="row">
-        <label>Name <input id="nameInput" maxlength="18" placeholder="Your name"></label>
+        <label>Name <input id="nameInput" maxlength="18" placeholder="Commander name"></label>
       </div>
       <div class="actions">
         <button id="createBtn">Create Room</button>
@@ -30,7 +31,7 @@
 
     <section id="roomPanel" class="panel hidden">
       <div class="room-head">
-        <h2>Room <span id="roomCode">-</span></h2>
+        <h2>War Room <span id="roomCode">-</span></h2>
         <p id="roomState">Lobby</p>
       </div>
       <div class="cols">
@@ -38,12 +39,12 @@
           <h3>Players</h3>
           <ul id="playersList" class="players"></ul>
           <div class="actions">
-            <button id="startBtn" class="hidden">Start Game</button>
+            <button id="startBtn" class="hidden">Deploy Match</button>
           </div>
           <p class="note">AI seats are planned and not enabled in v1.</p>
         </div>
         <div>
-          <h3>Turn</h3>
+          <h3>Turn Console</h3>
           <p id="turnInfo">Waiting...</p>
           <p id="phaseInfo"></p>
           <p id="actionMessage" class="message"></p>
@@ -76,7 +77,7 @@
     </section>
 
     <section id="gamePanel" class="panel hidden">
-      <h2>Map</h2>
+      <h2>World Theater</h2>
       <div id="map" class="map"></div>
       <div class="legend" id="legend"></div>
     </section>
@@ -87,6 +88,6 @@
     </section>
   </main>
 
-  <script src="./app.js"></script>
+  <script src="/games/risk/app.js"></script>
 </body>
 </html>

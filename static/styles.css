@@ -214,6 +214,30 @@ button:active {
   background: linear-gradient(145deg, rgba(11, 24, 34, 0.85), rgba(13, 28, 39, 0.85));
 }
 
+.player-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-ai {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid #56d3ff;
+  color: #56d3ff;
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+
+.slot-info {
+  margin: 0 0 8px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+
 .note {
   color: var(--muted);
   font-size: 0.92rem;
@@ -235,6 +259,24 @@ button:active {
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.invite-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #3d5e77;
+}
+
+.invite-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .invite-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .map {

@@ -4,6 +4,9 @@
   const API = {
     createRoom: `${basePath}/api/create-room`,
     joinRoom: `${basePath}/api/join-room`,
+    addAi: `${basePath}/api/add-ai`,
+    removeAi: `${basePath}/api/remove-ai`,
+    invite: `${basePath}/api/invite`,
     state: `${basePath}/api/state`,
     start: `${basePath}/api/start-game`,
     action: `${basePath}/api/action`,
@@ -45,10 +48,17 @@
     roomCode: byId('roomCode'),
     roomState: byId('roomState'),
     playersList: byId('playersList'),
+    slotInfo: byId('slotInfo'),
     startBtn: byId('startBtn'),
+    addAiBtn: byId('addAiBtn'),
+    removeAiBtn: byId('removeAiBtn'),
     turnInfo: byId('turnInfo'),
     phaseInfo: byId('phaseInfo'),
     actionMessage: byId('actionMessage'),
+    inviteNameInput: byId('inviteNameInput'),
+    inviteEmailInput: byId('inviteEmailInput'),
+    sendInviteBtn: byId('sendInviteBtn'),
+    inviteMessage: byId('inviteMessage'),
     phaseControls: byId('phaseControls'),
     reinforceControls: byId('reinforceControls'),
     attackControls: byId('attackControls'),
@@ -133,25 +143,43 @@
     if (snap.game) {
       el.gamePanel.classList.remove('hidden');
       renderGame(snap);
+      el.startBtn.classList.add('hidden');
+      el.addAiBtn.classList.add('hidden');
+      el.removeAiBtn.classList.add('hidden');
     } else {
       el.gamePanel.classList.add('hidden');
       el.phaseControls.classList.add('hidden');
-      if (snap.host_id === state.playerId) el.startBtn.classList.remove('hidden');
-      else el.startBtn.classList.add('hidden');
+      const isHost = snap.host_id === state.playerId;
+      const openSlots = snap.config?.open_slots || 0;
+      el.startBtn.classList.toggle('hidden', !isHost);
+      el.addAiBtn.classList.toggle('hidden', !(isHost && openSlots > 0));
+      const aiCount = snap.players.filter((p) => !p.is_human).length;
+      el.removeAiBtn.classList.toggle('hidden', !(isHost && aiCount > 0));
     }
   }
 
   function renderPlayers(snap) {
     el.playersList.innerHTML = '';
+    const openSlots = Math.max(0, (snap.config?.max_players || 6) - snap.players.length);
+    el.slotInfo.textContent = `Seats: ${snap.players.length}/${snap.config?.max_players || 6} (${openSlots} open)`;
     snap.players.forEach((p) => {
       const li = document.createElement('li');
+      const leftWrap = document.createElement('span');
+      leftWrap.className = 'player-left';
       const left = document.createElement('span');
       left.textContent = p.name + (p.id === snap.host_id ? ' (Host)' : '') + (p.id === state.playerId ? ' (You)' : '');
+      leftWrap.appendChild(left);
+      if (!p.is_human) {
+        const badge = document.createElement('span');
+        badge.className = 'badge-ai';
+        badge.textContent = 'AI';
+        leftWrap.appendChild(badge);
+      }
       const right = document.createElement('span');
       right.textContent = p.alive ? 'Alive' : 'Out';
       right.style.color = p.alive ? '#74d680' : '#ff8b8b';
       li.style.borderColor = p.color;
-      li.append(left, right);
+      li.append(leftWrap, right);
       el.playersList.appendChild(li);
     });
   }
@@ -324,6 +352,10 @@
     el.actionMessage.textContent = text;
   }
 
+  function setInviteMessage(text) {
+    el.inviteMessage.textContent = text;
+  }
+
   async function sendAction(action) {
     await post(API.action, {
       code: state.code,
@@ -379,6 +411,50 @@
     }
   }
 
+  async function addAi() {
+    try {
+      await post(API.addAi, { code: state.code, player: state.playerId });
+      await getState();
+      setActionMessage('');
+    } catch (err) {
+      setActionMessage(err.message);
+    }
+  }
+
+  async function removeAi() {
+    try {
+      await post(API.removeAi, { code: state.code, player: state.playerId });
+      await getState();
+      setActionMessage('');
+    } catch (err) {
+      setActionMessage(err.message);
+    }
+  }
+
+  async function sendInvite() {
+    const invite_name = (el.inviteNameInput.value || '').trim();
+    const invite_email = (el.inviteEmailInput.value || '').trim();
+    if (!invite_name || !invite_email) {
+      return setInviteMessage('Enter invitee name and email.');
+    }
+    try {
+      const res = await post(API.invite, {
+        code: state.code,
+        player: state.playerId,
+        invite_name,
+        invite_email,
+      });
+      const result = res.result || {};
+      if (result.delivery === 'sent') {
+        setInviteMessage(`Invite sent to ${result.email}.`);
+      } else {
+        setInviteMessage(`${result.detail} Link: ${result.invite_link}`);
+      }
+    } catch (err) {
+      setInviteMessage(err.message);
+    }
+  }
+
   function validateAttackSelection(game) {
     const from = state.selection.attackFrom;
     const to = state.selection.attackTo;
@@ -393,9 +469,17 @@
   }
 
   function bindEvents() {
+    const roomFromLink = new URLSearchParams(window.location.search).get('room');
+    if (roomFromLink) {
+      el.codeInput.value = String(roomFromLink).toUpperCase().slice(0, 5);
+    }
+
     el.createBtn.addEventListener('click', createRoom);
     el.joinBtn.addEventListener('click', joinRoom);
     el.startBtn.addEventListener('click', startGame);
+    el.addAiBtn.addEventListener('click', addAi);
+    el.removeAiBtn.addEventListener('click', removeAi);
+    el.sendInviteBtn.addEventListener('click', sendInvite);
 
     el.reinforceBtn.addEventListener('click', async () => {
       const tid = state.selection.reinforce;

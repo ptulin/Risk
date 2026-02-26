@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 import json
 import math
+import os
 import random
+import re
 import secrets
+import smtplib
 import threading
 import time
 from copy import deepcopy
 from dataclasses import dataclass
+from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -153,6 +157,54 @@ class GameStore:
             self.rooms[code] = room
             return code, player_id
 
+    def add_ai_player(self, code: str, host_id: str, name: str = ""):
+        with self.lock:
+            room = self.rooms.get(code.upper())
+            if not room:
+                raise ApiError(404, "Room not found")
+            if room["status"] != "lobby":
+                raise ApiError(400, "Can only add AI in lobby")
+            if room["host_id"] != host_id:
+                raise ApiError(403, "Only host can add AI players")
+            if len(room["players"]) >= MAX_PLAYERS:
+                raise ApiError(400, "Room is full")
+
+            base_name = self.clean_name(name or f"AI {len(room['players'])}")
+            used = {p["name"].lower() for p in room["players"]}
+            if base_name.lower() in used:
+                base_name = self.dedupe_name(base_name, used)
+
+            player_id = secrets.token_hex(16)
+            color = PLAYER_COLORS[len(room["players"]) % len(PLAYER_COLORS)]
+            room["players"].append({
+                "id": player_id,
+                "name": base_name,
+                "color": color,
+                "is_human": False,
+                "alive": True,
+                "joined_at": now(),
+            })
+            room["log"].append(f"{base_name} (AI) was added.")
+            room["updated_at"] = now()
+
+    def remove_ai_player(self, code: str, host_id: str):
+        with self.lock:
+            room = self.rooms.get(code.upper())
+            if not room:
+                raise ApiError(404, "Room not found")
+            if room["status"] != "lobby":
+                raise ApiError(400, "Can only remove AI in lobby")
+            if room["host_id"] != host_id:
+                raise ApiError(403, "Only host can remove AI players")
+
+            for idx in range(len(room["players"]) - 1, -1, -1):
+                if not room["players"][idx]["is_human"]:
+                    removed = room["players"].pop(idx)
+                    room["log"].append(f"{removed['name']} (AI) was removed.")
+                    room["updated_at"] = now()
+                    return
+            raise ApiError(400, "No AI players to remove")
+
     def join_room(self, code: str, name: str):
         with self.lock:
             room = self.rooms.get(code.upper())
@@ -198,6 +250,7 @@ class GameStore:
             room["game"] = self.create_game_state(room["players"])
             room["updated_at"] = now()
             room["log"].append("Game started.")
+            self.process_ai_turns(room)
 
     def get_state(self, code: str, player_id: str):
         with self.lock:
@@ -243,6 +296,7 @@ class GameStore:
                 raise ApiError(400, "Unsupported action")
 
             room["updated_at"] = now()
+            self.process_ai_turns(room)
 
     def action_reinforce(self, room: dict, player_id: str, action: dict):
         game = room["game"]
@@ -314,7 +368,6 @@ class GameStore:
         dst["troops"] -= losses_def
 
         attacker_name = self.name_by_id(room, player_id)
-        defender_name = self.name_by_id(room, dst["owner"])
         room["log"].append(
             f"{attacker_name} attacked {TERRITORIES[target]['name']} from {TERRITORIES[origin]['name']} | "
             f"A:{attack_rolls} D:{defend_rolls} -> losses A-{losses_att} D-{losses_def}."
@@ -377,6 +430,189 @@ class GameStore:
             raise ApiError(400, "You can end turn after reinforcements")
 
         self.advance_turn(room)
+
+    def send_invite(self, code: str, player_id: str, invite_name: str, invite_email: str):
+        with self.lock:
+            room = self.rooms.get(code.upper())
+            if not room:
+                raise ApiError(404, "Room not found")
+            inviter = self.find_player(room, player_id)
+            if not inviter:
+                raise ApiError(403, "Invalid player")
+
+            clean_email = (invite_email or "").strip().lower()
+            if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", clean_email):
+                raise ApiError(400, "Invalid email address")
+            clean_name = self.clean_name(invite_name or "Commander")
+
+            base = os.environ.get("RISK_PUBLIC_BASE_URL", "https://disruptiveexperience.com/games/risk").rstrip("/")
+            join_link = f"{base}?room={room['code']}"
+
+            subject = f"Risk Online invite from {inviter['name']}"
+            body = (
+                f"Hi {clean_name},\\n\\n"
+                f"{inviter['name']} invited you to play Risk Online.\\n"
+                f"Join link: {join_link}\\n"
+                f"Room code: {room['code']}\\n\\n"
+                "Enter your name, paste the room code, and join."
+            )
+
+            delivery = "queued"
+            detail = "Invite accepted."
+            smtp_host = os.environ.get("RISK_SMTP_HOST", "").strip()
+            if smtp_host:
+                smtp_port = int(os.environ.get("RISK_SMTP_PORT", "587"))
+                smtp_user = os.environ.get("RISK_SMTP_USER", "").strip()
+                smtp_pass = os.environ.get("RISK_SMTP_PASS", "").strip()
+                smtp_from = os.environ.get("RISK_SMTP_FROM", smtp_user or "risk@localhost").strip()
+                use_tls = os.environ.get("RISK_SMTP_TLS", "1").strip() != "0"
+
+                msg = EmailMessage()
+                msg["From"] = smtp_from
+                msg["To"] = clean_email
+                msg["Subject"] = subject
+                msg.set_content(body)
+                try:
+                    with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as smtp:
+                        smtp.ehlo()
+                        if use_tls:
+                            smtp.starttls()
+                            smtp.ehlo()
+                        if smtp_user:
+                            smtp.login(smtp_user, smtp_pass)
+                        smtp.send_message(msg)
+                    delivery = "sent"
+                    detail = f"Invite sent to {clean_email}."
+                except Exception as err:
+                    delivery = "fallback"
+                    detail = f"SMTP send failed: {err}. Share the invite link manually."
+            else:
+                delivery = "fallback"
+                detail = "SMTP not configured. Share the invite link manually."
+
+            room["log"].append(f"{inviter['name']} invited {clean_name} ({clean_email}).")
+            room["updated_at"] = now()
+            return {
+                "delivery": delivery,
+                "detail": detail,
+                "invite_link": join_link,
+                "room_code": room["code"],
+                "email": clean_email,
+                "invitee": clean_name,
+            }
+
+    def process_ai_turns(self, room: dict):
+        game = room.get("game")
+        if not game or room["status"] != "in_progress" or game.get("winner_id"):
+            return
+
+        for _ in range(120):
+            current_id = game["turn_order"][game["turn_index"]]
+            current = self.find_player(room, current_id)
+            if not current or current["is_human"] or game.get("winner_id"):
+                break
+            self.run_ai_turn(room, current_id)
+            if room["status"] == "finished":
+                break
+
+    def run_ai_turn(self, room: dict, player_id: str):
+        game = room["game"]
+        if game.get("winner_id"):
+            return
+
+        ai_name = self.name_by_id(room, player_id)
+        room["log"].append(f"{ai_name} (AI) is taking a turn.")
+
+        while game["phase"] == "reinforce" and game["reinforcements_left"] > 0:
+            tid = self.ai_pick_reinforce_territory(game, player_id)
+            self.action_reinforce(room, player_id, {"territory": tid, "count": 1})
+
+        attacks_done = 0
+        while game["phase"] == "attack" and attacks_done < 6 and not game.get("winner_id"):
+            option = self.ai_pick_attack(game, player_id)
+            if not option:
+                break
+            self.action_attack(room, player_id, option)
+            attacks_done += 1
+            if room["status"] == "finished":
+                return
+
+        if game["phase"] == "attack":
+            self.action_end_attack(room, player_id)
+
+        if game["phase"] == "fortify":
+            fortify = self.ai_pick_fortify(game, player_id)
+            if fortify:
+                self.action_fortify(room, player_id, fortify)
+
+        if room["status"] != "finished":
+            self.action_end_turn(room, player_id)
+
+    def ai_pick_reinforce_territory(self, game: dict, player_id: str) -> str:
+        owned = [tid for tid, t in game["territories"].items() if t["owner"] == player_id]
+        if not owned:
+            return random.choice(list(game["territories"].keys()))
+        best = None
+        best_score = -999
+        for tid in owned:
+            terr = game["territories"][tid]
+            enemy_neighbors = 0
+            enemy_troops = 0
+            for nbr in TERRITORIES[tid]["adj"]:
+                nt = game["territories"][nbr]
+                if nt["owner"] != player_id:
+                    enemy_neighbors += 1
+                    enemy_troops += nt["troops"]
+            score = enemy_neighbors * 3 + enemy_troops - terr["troops"]
+            if score > best_score:
+                best_score = score
+                best = tid
+        return best or random.choice(owned)
+
+    def ai_pick_attack(self, game: dict, player_id: str):
+        choices = []
+        for origin, src in game["territories"].items():
+            if src["owner"] != player_id or src["troops"] < 2:
+                continue
+            for target in TERRITORIES[origin]["adj"]:
+                dst = game["territories"][target]
+                if dst["owner"] == player_id:
+                    continue
+                advantage = src["troops"] - dst["troops"]
+                if advantage < 1:
+                    continue
+                score = advantage * 2 + dst["troops"]
+                choices.append((score, origin, target))
+        if not choices:
+            return None
+        choices.sort(reverse=True)
+        _, origin, target = choices[0]
+        src = game["territories"][origin]
+        dice = min(3, src["troops"] - 1)
+        return {"from": origin, "to": target, "dice": max(1, dice)}
+
+    def ai_pick_fortify(self, game: dict, player_id: str):
+        best = None
+        best_score = 0
+        for origin, src in game["territories"].items():
+            if src["owner"] != player_id or src["troops"] < 3:
+                continue
+            for target in TERRITORIES[origin]["adj"]:
+                dst = game["territories"][target]
+                if dst["owner"] != player_id:
+                    continue
+                target_enemy_neighbors = 0
+                for nbr in TERRITORIES[target]["adj"]:
+                    if game["territories"][nbr]["owner"] != player_id:
+                        target_enemy_neighbors += 1
+                if target_enemy_neighbors < 1:
+                    continue
+                score = target_enemy_neighbors * 3 - dst["troops"]
+                if score > best_score:
+                    best_score = score
+                    move = max(1, min(src["troops"] - 1, src["troops"] // 2))
+                    best = {"from": origin, "to": target, "count": move}
+        return best
 
     def advance_turn(self, room: dict):
         game = room["game"]
@@ -521,7 +757,8 @@ class GameStore:
             "config": {
                 "max_players": MAX_PLAYERS,
                 "min_players": MIN_PLAYERS,
-                "ai_supported": False,
+                "ai_supported": True,
+                "open_slots": max(0, MAX_PLAYERS - len(room["players"])),
             },
         }
 
@@ -602,6 +839,32 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 player_id = STORE.join_room(payload.get("code", ""), payload.get("name", "Player"))
                 return json_response(self, 200, {"ok": True, "player": player_id})
+            except ApiError as err:
+                return json_response(self, err.status, {"ok": False, "error": err.message})
+
+        if path == "/api/add-ai":
+            try:
+                STORE.add_ai_player(payload.get("code", ""), payload.get("player", ""), payload.get("name", ""))
+                return json_response(self, 200, {"ok": True})
+            except ApiError as err:
+                return json_response(self, err.status, {"ok": False, "error": err.message})
+
+        if path == "/api/remove-ai":
+            try:
+                STORE.remove_ai_player(payload.get("code", ""), payload.get("player", ""))
+                return json_response(self, 200, {"ok": True})
+            except ApiError as err:
+                return json_response(self, err.status, {"ok": False, "error": err.message})
+
+        if path == "/api/invite":
+            try:
+                result = STORE.send_invite(
+                    payload.get("code", ""),
+                    payload.get("player", ""),
+                    payload.get("invite_name", ""),
+                    payload.get("invite_email", ""),
+                )
+                return json_response(self, 200, {"ok": True, "result": result})
             except ApiError as err:
                 return json_response(self, err.status, {"ok": False, "error": err.message})
 

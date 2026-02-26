@@ -37,12 +37,16 @@
       <div class="cols">
         <div>
           <h3>Players</h3>
+          <p id="slotInfo" class="slot-info"></p>
           <ul id="playersList" class="players"></ul>
           <div class="actions">
             <button id="startBtn" class="hidden">Deploy Match</button>
+            <button id="addAiBtn" class="hidden">Add AI</button>
+            <button id="removeAiBtn" class="hidden">Remove AI</button>
           </div>
-          <p class="note">AI seats are planned and not enabled in v1.</p>
+          <p class="note">You can fill up to 6 seats with any mix of humans and AI.</p>
         </div>
+
         <div>
           <h3>Turn Console</h3>
           <p id="turnInfo">Waiting...</p>
@@ -71,6 +75,16 @@
               <button id="fortifyBtn">Fortify</button>
             </div>
             <button id="endTurnBtn">End Turn</button>
+          </div>
+
+          <div class="invite-box">
+            <h3>Invite Player</h3>
+            <div class="invite-grid">
+              <input id="inviteNameInput" placeholder="Invitee name" maxlength="18">
+              <input id="inviteEmailInput" placeholder="email@example.com" type="email">
+              <button id="sendInviteBtn">Send Invite</button>
+            </div>
+            <p id="inviteMessage" class="message"></p>
           </div>
         </div>
       </div>

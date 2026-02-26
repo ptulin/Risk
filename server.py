@@ -11,7 +11,8 @@ import time
 from copy import deepcopy
 from dataclasses import dataclass
 from email.message import EmailMessage
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import ThreadingMixIn
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -113,6 +114,10 @@ def text_response(handler: BaseHTTPRequestHandler, status: int, text: str, conte
 class ApiError(Exception):
     status: int
     message: str
+
+
+class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
 
 
 class GameStore:

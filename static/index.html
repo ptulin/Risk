@@ -44,20 +44,18 @@
             <button id="addAiBtn" class="hidden">Add AI</button>
             <button id="removeAiBtn" class="hidden">Remove AI</button>
           </div>
-          <p class="note">You can fill up to 6 seats with any mix of humans and AI.</p>
+          <p class="note">Fill all 6 seats with any mix of humans and AI.</p>
         </div>
 
         <div>
           <h3>Turn Console</h3>
           <p id="turnInfo">Waiting...</p>
           <p id="phaseInfo"></p>
+          <p id="phaseHint" class="phase-hint">Drag from source to target on the board.</p>
           <p id="actionMessage" class="message"></p>
 
           <div id="phaseControls" class="controls hidden">
-            <div id="reinforceControls" class="control-group hidden">
-              <button id="reinforceBtn">Reinforce +1</button>
-            </div>
-            <div id="attackControls" class="control-group hidden">
+            <div class="control-group">
               <label>Attack Dice
                 <select id="attackDice">
                   <option value="1">1</option>
@@ -65,16 +63,11 @@
                   <option value="3">3</option>
                 </select>
               </label>
-              <button id="attackBtn">Attack</button>
-              <button id="endAttackBtn">End Attack</button>
-            </div>
-            <div id="fortifyControls" class="control-group hidden">
-              <label>Move Troops
+              <label>Fortify Move
                 <input id="fortifyCount" type="number" min="1" value="1">
               </label>
-              <button id="fortifyBtn">Fortify</button>
+              <button id="endTurnBtn">End Turn</button>
             </div>
-            <button id="endTurnBtn">End Turn</button>
           </div>
 
           <div class="invite-box">
@@ -92,7 +85,15 @@
 
     <section id="gamePanel" class="panel hidden">
       <h2>World Theater</h2>
-      <div id="map" class="map"></div>
+      <div class="board-wrap" id="boardWrap">
+        <svg id="boardSvg" class="board-svg" viewBox="0 0 1400 900" aria-label="Game board">
+          <g id="continents"></g>
+          <g id="links"></g>
+          <g id="dragLayer"></g>
+          <g id="territories"></g>
+        </svg>
+        <div id="reinforcePool" class="reinforce-pool hidden" title="Drag to your territory">+1</div>
+      </div>
       <div class="legend" id="legend"></div>
     </section>
 

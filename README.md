@@ -8,6 +8,11 @@ This is a standalone Risk-inspired online strategy project, separate from Pacman
 - Fill open seats with AI players in lobby (up to 6 total)
 - Room codes for join/create
 - Invite flow in UI (name + email)
+- Board-game style world map with visual continents and territory graph
+- Drag-and-drop interactions:
+  - Reinforce: drag +1 chip to your territory
+  - Attack: drag from your territory to adjacent enemy
+  - Fortify: drag from your territory to adjacent friendly territory
 - Turn phases: Reinforce -> Attack -> Fortify
 - Dice combat system (Risk-style attacker/defender dice)
 - Territory capture, elimination, win detection

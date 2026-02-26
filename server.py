@@ -32,41 +32,66 @@ STARTING_ARMIES_BY_COUNT = {
 }
 
 TERRITORIES = {
-    "na1": {"name": "Arctic Gate", "continent": "north", "adj": ["na2", "na3", "eu1"]},
-    "na2": {"name": "Pine Ridge", "continent": "north", "adj": ["na1", "na3", "na4"]},
-    "na3": {"name": "Iron Bay", "continent": "north", "adj": ["na1", "na2", "na5"]},
-    "na4": {"name": "Dust Plains", "continent": "north", "adj": ["na2", "na6", "sa1"]},
-    "na5": {"name": "Cold Fjord", "continent": "north", "adj": ["na3", "na6", "eu2"]},
-    "na6": {"name": "Frontier", "continent": "north", "adj": ["na4", "na5", "sa2"]},
-    "eu1": {"name": "West Crown", "continent": "europe", "adj": ["na1", "eu2", "eu3", "af1"]},
-    "eu2": {"name": "Central Hold", "continent": "europe", "adj": ["na5", "eu1", "eu4", "eu5"]},
-    "eu3": {"name": "Frost March", "continent": "europe", "adj": ["eu1", "eu4", "as1"]},
-    "eu4": {"name": "Amber Fields", "continent": "europe", "adj": ["eu2", "eu3", "eu6", "af2"]},
-    "eu5": {"name": "East Bastion", "continent": "europe", "adj": ["eu2", "eu6", "as2"]},
-    "eu6": {"name": "River Delta", "continent": "europe", "adj": ["eu4", "eu5", "af3"]},
-    "af1": {"name": "Sun Coast", "continent": "africa", "adj": ["eu1", "af2", "af4", "sa1"]},
-    "af2": {"name": "Lion Steppe", "continent": "africa", "adj": ["eu4", "af1", "af3", "af5"]},
-    "af3": {"name": "Ivory Basin", "continent": "africa", "adj": ["eu6", "af2", "af6", "as3"]},
-    "af4": {"name": "Cocoa Reach", "continent": "africa", "adj": ["af1", "af5", "sa2"]},
-    "af5": {"name": "Nile Bridge", "continent": "africa", "adj": ["af2", "af4", "af6"]},
-    "af6": {"name": "Cape Watch", "continent": "africa", "adj": ["af3", "af5", "as4"]},
-    "sa1": {"name": "Amazonia", "continent": "south", "adj": ["na4", "af1", "sa2", "sa3"]},
-    "sa2": {"name": "Andes", "continent": "south", "adj": ["na6", "af4", "sa1", "sa4"]},
-    "sa3": {"name": "Gran Chaco", "continent": "south", "adj": ["sa1", "sa4", "as1"]},
-    "sa4": {"name": "Patagonia", "continent": "south", "adj": ["sa2", "sa3", "as2"]},
-    "as1": {"name": "Silk North", "continent": "asia", "adj": ["eu3", "sa3", "as2", "as3"]},
-    "as2": {"name": "Steppe East", "continent": "asia", "adj": ["eu5", "sa4", "as1", "as4"]},
-    "as3": {"name": "Spice Sea", "continent": "asia", "adj": ["af3", "as1", "as4"]},
-    "as4": {"name": "Jade Coast", "continent": "asia", "adj": ["af6", "as2", "as3"]},
+    # North America
+    "alaska": {"name": "Alaska", "continent": "north_america", "adj": ["northwest_territory", "alberta", "kamchatka"]},
+    "northwest_territory": {"name": "Northwest Territory", "continent": "north_america", "adj": ["alaska", "alberta", "ontario", "greenland"]},
+    "greenland": {"name": "Greenland", "continent": "north_america", "adj": ["northwest_territory", "ontario", "quebec", "iceland"]},
+    "alberta": {"name": "Alberta", "continent": "north_america", "adj": ["alaska", "northwest_territory", "ontario", "western_united_states"]},
+    "ontario": {"name": "Ontario", "continent": "north_america", "adj": ["northwest_territory", "greenland", "quebec", "eastern_united_states", "western_united_states", "alberta"]},
+    "quebec": {"name": "Quebec", "continent": "north_america", "adj": ["ontario", "greenland", "eastern_united_states"]},
+    "western_united_states": {"name": "Western United States", "continent": "north_america", "adj": ["alberta", "ontario", "eastern_united_states", "central_america"]},
+    "eastern_united_states": {"name": "Eastern United States", "continent": "north_america", "adj": ["western_united_states", "ontario", "quebec", "central_america"]},
+    "central_america": {"name": "Central America", "continent": "north_america", "adj": ["western_united_states", "eastern_united_states", "venezuela"]},
+    # South America
+    "venezuela": {"name": "Venezuela", "continent": "south_america", "adj": ["central_america", "brazil", "peru"]},
+    "peru": {"name": "Peru", "continent": "south_america", "adj": ["venezuela", "brazil", "argentina"]},
+    "brazil": {"name": "Brazil", "continent": "south_america", "adj": ["venezuela", "peru", "argentina", "north_africa"]},
+    "argentina": {"name": "Argentina", "continent": "south_america", "adj": ["peru", "brazil"]},
+    # Europe
+    "iceland": {"name": "Iceland", "continent": "europe", "adj": ["greenland", "scandinavia", "great_britain"]},
+    "scandinavia": {"name": "Scandinavia", "continent": "europe", "adj": ["iceland", "ukraine", "northern_europe", "great_britain"]},
+    "great_britain": {"name": "Great Britain", "continent": "europe", "adj": ["iceland", "scandinavia", "northern_europe", "western_europe"]},
+    "northern_europe": {"name": "Northern Europe", "continent": "europe", "adj": ["great_britain", "scandinavia", "ukraine", "southern_europe", "western_europe"]},
+    "western_europe": {"name": "Western Europe", "continent": "europe", "adj": ["great_britain", "northern_europe", "southern_europe", "north_africa"]},
+    "southern_europe": {"name": "Southern Europe", "continent": "europe", "adj": ["western_europe", "northern_europe", "ukraine", "middle_east", "egypt", "north_africa"]},
+    "ukraine": {"name": "Ukraine", "continent": "europe", "adj": ["scandinavia", "northern_europe", "southern_europe", "ural", "afghanistan", "middle_east"]},
+    # Africa
+    "north_africa": {"name": "North Africa", "continent": "africa", "adj": ["brazil", "western_europe", "southern_europe", "egypt", "east_africa", "congo"]},
+    "egypt": {"name": "Egypt", "continent": "africa", "adj": ["north_africa", "southern_europe", "middle_east", "east_africa"]},
+    "east_africa": {"name": "East Africa", "continent": "africa", "adj": ["egypt", "north_africa", "congo", "south_africa", "madagascar", "middle_east"]},
+    "congo": {"name": "Congo", "continent": "africa", "adj": ["north_africa", "east_africa", "south_africa"]},
+    "south_africa": {"name": "South Africa", "continent": "africa", "adj": ["congo", "east_africa", "madagascar"]},
+    "madagascar": {"name": "Madagascar", "continent": "africa", "adj": ["south_africa", "east_africa"]},
+    # Asia
+    "ural": {"name": "Ural", "continent": "asia", "adj": ["ukraine", "siberia", "china", "afghanistan"]},
+    "siberia": {"name": "Siberia", "continent": "asia", "adj": ["ural", "yakutsk", "irkutsk", "mongolia", "china"]},
+    "yakutsk": {"name": "Yakutsk", "continent": "asia", "adj": ["siberia", "kamchatka", "irkutsk"]},
+    "kamchatka": {"name": "Kamchatka", "continent": "asia", "adj": ["yakutsk", "irkutsk", "mongolia", "japan", "alaska"]},
+    "irkutsk": {"name": "Irkutsk", "continent": "asia", "adj": ["siberia", "yakutsk", "kamchatka", "mongolia"]},
+    "mongolia": {"name": "Mongolia", "continent": "asia", "adj": ["siberia", "irkutsk", "kamchatka", "japan", "china"]},
+    "japan": {"name": "Japan", "continent": "asia", "adj": ["kamchatka", "mongolia"]},
+    "afghanistan": {"name": "Afghanistan", "continent": "asia", "adj": ["ukraine", "ural", "china", "india", "middle_east"]},
+    "middle_east": {"name": "Middle East", "continent": "asia", "adj": ["ukraine", "afghanistan", "india", "east_africa", "egypt", "southern_europe"]},
+    "india": {"name": "India", "continent": "asia", "adj": ["middle_east", "afghanistan", "china", "siam"]},
+    "china": {"name": "China", "continent": "asia", "adj": ["ural", "siberia", "mongolia", "siam", "india", "afghanistan"]},
+    "siam": {"name": "Siam", "continent": "asia", "adj": ["india", "china", "indonesia"]},
+    # Australia
+    "indonesia": {"name": "Indonesia", "continent": "australia", "adj": ["siam", "new_guinea", "western_australia"]},
+    "new_guinea": {"name": "New Guinea", "continent": "australia", "adj": ["indonesia", "western_australia", "eastern_australia"]},
+    "western_australia": {"name": "Western Australia", "continent": "australia", "adj": ["indonesia", "new_guinea", "eastern_australia"]},
+    "eastern_australia": {"name": "Eastern Australia", "continent": "australia", "adj": ["western_australia", "new_guinea"]},
 }
 
 CONTINENT_BONUS = {
-    "north": 3,
-    "europe": 3,
+    "north_america": 5,
+    "south_america": 2,
+    "europe": 5,
     "africa": 3,
-    "south": 2,
-    "asia": 2,
+    "asia": 7,
+    "australia": 2,
 }
+
+CARD_SYMBOLS = ("infantry", "cavalry", "artillery")
 
 CONTINENTS = {}
 for tid, t in TERRITORIES.items():
@@ -148,6 +173,7 @@ class GameStore:
                 "color": PLAYER_COLORS[0],
                 "is_human": True,
                 "alive": True,
+                "cards": [],
                 "joined_at": now(),
             }
             room = {
@@ -187,6 +213,7 @@ class GameStore:
                 "color": color,
                 "is_human": False,
                 "alive": True,
+                "cards": [],
                 "joined_at": now(),
             })
             room["log"].append(f"{base_name} (AI) was added.")
@@ -233,6 +260,7 @@ class GameStore:
                 "color": color,
                 "is_human": True,
                 "alive": True,
+                "cards": [],
                 "joined_at": now(),
             })
             room["log"].append(f"{clean} joined.")
@@ -385,10 +413,11 @@ class GameStore:
             dst["owner"] = player_id
             dst["troops"] = move
             src["troops"] -= move
+            game["conquered_this_turn"] = True
             room["log"].append(
                 f"{attacker_name} captured {TERRITORIES[target]['name']} moving {move} troops in."
             )
-            self.handle_player_elimination(room, prev_owner)
+            self.handle_player_elimination(room, prev_owner, player_id)
             self.check_winner(room)
 
     def action_end_attack(self, room: dict, player_id: str):
@@ -411,14 +440,14 @@ class GameStore:
 
         if origin not in game["territories"] or target not in game["territories"]:
             raise ApiError(400, "Unknown territory")
-        if target not in TERRITORIES[origin]["adj"]:
-            raise ApiError(400, "Fortify requires adjacent territories in v1")
 
         src = game["territories"][origin]
         dst = game["territories"][target]
 
         if src["owner"] != player_id or dst["owner"] != player_id:
             raise ApiError(400, "You must own both territories")
+        if not self.has_friendly_path(game, player_id, origin, target):
+            raise ApiError(400, "Fortify requires a connected friendly path")
         if count < 1 or src["troops"] - count < 1:
             raise ApiError(400, "Must leave at least 1 troop behind")
 
@@ -429,10 +458,33 @@ class GameStore:
             f"{self.name_by_id(room, player_id)} fortified {TERRITORIES[target]['name']} from {TERRITORIES[origin]['name']} (+{count})."
         )
 
+    def has_friendly_path(self, game: dict, player_id: str, origin: str, target: str) -> bool:
+        if origin == target:
+            return True
+        seen = {origin}
+        stack = [origin]
+        while stack:
+            cur = stack.pop()
+            for nxt in TERRITORIES[cur]["adj"]:
+                if nxt in seen:
+                    continue
+                terr = game["territories"].get(nxt)
+                if not terr or terr["owner"] != player_id:
+                    continue
+                if nxt == target:
+                    return True
+                seen.add(nxt)
+                stack.append(nxt)
+        return False
+
     def action_end_turn(self, room: dict, player_id: str):
         game = room["game"]
         if game["phase"] not in ("attack", "fortify"):
             raise ApiError(400, "You can end turn after reinforcements")
+
+        if game.get("conquered_this_turn"):
+            self.draw_card_for_player(room, player_id)
+            game["conquered_this_turn"] = False
 
         self.advance_turn(room)
 
@@ -644,8 +696,11 @@ class GameStore:
         next_id = active[next_index]
 
         game["phase"] = "reinforce"
-        game["reinforcements_left"] = self.calculate_reinforcements(game, next_id)
+        reinf = self.calculate_reinforcements(game, next_id)
+        card_bonus = self.auto_trade_bonus(room, next_id)
+        game["reinforcements_left"] = reinf + card_bonus
         game["fortified_this_turn"] = False
+        game["conquered_this_turn"] = False
         game["last_combat"] = None
 
         room["log"].append(
@@ -681,9 +736,12 @@ class GameStore:
             "phase": "reinforce",
             "reinforcements_left": 0,
             "fortified_this_turn": False,
+            "conquered_this_turn": False,
             "winner_id": None,
             "created_at": now(),
             "last_combat": None,
+            "card_deck": self.build_card_deck(),
+            "trade_index": 0,
         }
         first = player_ids[0]
         game["reinforcements_left"] = self.calculate_reinforcements(game, first)
@@ -698,6 +756,82 @@ class GameStore:
                 continent += CONTINENT_BONUS[c_name]
         return base + continent
 
+    def build_card_deck(self):
+        deck = []
+        territory_ids = list(TERRITORIES.keys())
+        for i, tid in enumerate(territory_ids):
+            deck.append({"territory": tid, "symbol": CARD_SYMBOLS[i % len(CARD_SYMBOLS)]})
+        deck.append({"territory": None, "symbol": "wild"})
+        deck.append({"territory": None, "symbol": "wild"})
+        random.shuffle(deck)
+        return deck
+
+    def draw_card_for_player(self, room: dict, player_id: str):
+        game = room["game"]
+        deck = game.get("card_deck", [])
+        if not deck:
+            return
+        player = self.find_player(room, player_id)
+        if not player:
+            return
+        player["cards"].append(deck.pop())
+        room["log"].append(f"{player['name']} drew a card.")
+
+    def trade_bonus_value(self, game: dict) -> int:
+        idx = int(game.get("trade_index", 0))
+        if idx == 0:
+            return 4
+        if idx == 1:
+            return 6
+        if idx == 2:
+            return 8
+        if idx == 3:
+            return 10
+        if idx == 4:
+            return 12
+        if idx == 5:
+            return 15
+        return 15 + (idx - 5) * 5
+
+    def auto_trade_bonus(self, room: dict, player_id: str) -> int:
+        player = self.find_player(room, player_id)
+        game = room["game"]
+        if not player or not game:
+            return 0
+        bonus_total = 0
+        while len(player["cards"]) >= 5:
+            trade = self.find_trade_set(player["cards"])
+            if not trade:
+                break
+            bonus = self.trade_bonus_value(game)
+            bonus_total += bonus
+            game["trade_index"] = int(game.get("trade_index", 0)) + 1
+            for idx in sorted(trade, reverse=True):
+                player["cards"].pop(idx)
+            room["log"].append(f"{player['name']} traded cards for {bonus} reinforcements.")
+        return bonus_total
+
+    def find_trade_set(self, cards: list):
+        n = len(cards)
+        for i in range(n):
+            for j in range(i + 1, n):
+                for k in range(j + 1, n):
+                    symbols = [cards[i]["symbol"], cards[j]["symbol"], cards[k]["symbol"]]
+                    if self.is_valid_trade_symbols(symbols):
+                        return [i, j, k]
+        return None
+
+    def is_valid_trade_symbols(self, symbols: list) -> bool:
+        wilds = symbols.count("wild")
+        base = [s for s in symbols if s != "wild"]
+        if len(base) <= 1:
+            return True
+        if len(set(base)) == 1:
+            return True
+        if wilds > 0 and len(set(base)) == len(base):
+            return True
+        return set(base) == {"infantry", "cavalry", "artillery"}
+
     def check_winner(self, room: dict):
         game = room["game"]
         alive = [p["id"] for p in room["players"] if self.player_alive(room, p["id"])]
@@ -706,11 +840,16 @@ class GameStore:
             room["status"] = "finished"
             room["log"].append(f"Winner: {self.name_by_id(room, alive[0])}.")
 
-    def handle_player_elimination(self, room: dict, player_id: str):
+    def handle_player_elimination(self, room: dict, player_id: str, conqueror_id: str):
         if not self.player_alive(room, player_id):
             pl = self.find_player(room, player_id)
             if pl and pl["alive"]:
                 pl["alive"] = False
+                winner = self.find_player(room, conqueror_id)
+                if winner and pl.get("cards"):
+                    winner["cards"].extend(pl["cards"])
+                    room["log"].append(f"{winner['name']} captured {len(pl['cards'])} cards from {pl['name']}.")
+                    pl["cards"] = []
                 room["log"].append(f"{pl['name']} was eliminated.")
 
     def player_alive(self, room: dict, player_id: str) -> bool:
@@ -755,6 +894,7 @@ class GameStore:
                     "color": p["color"],
                     "is_human": p["is_human"],
                     "alive": p["alive"],
+                    "cards_count": len(p.get("cards", [])),
                 }
                 for p in room["players"]
             ],
@@ -766,6 +906,8 @@ class GameStore:
                 "open_slots": max(0, MAX_PLAYERS - len(room["players"])),
             },
         }
+        you = self.find_player(room, player_id)
+        out["you_cards"] = [c["symbol"] for c in you.get("cards", [])] if you else []
 
         if room["game"]:
             game = room["game"]

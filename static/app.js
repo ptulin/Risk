@@ -13,27 +13,66 @@
   };
 
   const TERRITORY_POSITIONS = {
-    na1: [160, 170], na2: [320, 170], na3: [480, 170], na4: [220, 300], na5: [420, 300], na6: [330, 430],
-    eu1: [640, 170], eu2: [800, 170], eu3: [640, 300], eu4: [800, 300], eu5: [960, 170], eu6: [960, 300],
-    af1: [690, 500], af2: [850, 500], af3: [1010, 500], af4: [690, 650], af5: [850, 650], af6: [1010, 650],
-    sa1: [220, 560], sa2: [350, 560], sa3: [220, 720], sa4: [350, 720],
-    as1: [1120, 230], as2: [1260, 230], as3: [1120, 460], as4: [1260, 460],
+    alaska: [120, 150],
+    northwest_territory: [250, 130],
+    greenland: [410, 110],
+    alberta: [220, 220],
+    ontario: [320, 210],
+    quebec: [430, 205],
+    western_united_states: [240, 300],
+    eastern_united_states: [360, 300],
+    central_america: [300, 380],
+    venezuela: [350, 470],
+    peru: [330, 560],
+    brazil: [430, 540],
+    argentina: [360, 670],
+    iceland: [560, 150],
+    scandinavia: [650, 140],
+    great_britain: [580, 220],
+    northern_europe: [680, 220],
+    western_europe: [600, 300],
+    southern_europe: [700, 300],
+    ukraine: [800, 220],
+    north_africa: [620, 430],
+    egypt: [760, 420],
+    east_africa: [790, 520],
+    congo: [690, 560],
+    south_africa: [720, 670],
+    madagascar: [840, 660],
+    ural: [930, 190],
+    siberia: [1030, 170],
+    yakutsk: [1140, 140],
+    kamchatka: [1260, 180],
+    irkutsk: [1080, 240],
+    mongolia: [1130, 270],
+    japan: [1260, 290],
+    afghanistan: [900, 290],
+    middle_east: [860, 390],
+    india: [960, 390],
+    china: [1030, 340],
+    siam: [1030, 450],
+    indonesia: [1080, 560],
+    new_guinea: [1200, 560],
+    western_australia: [1120, 680],
+    eastern_australia: [1230, 680],
   };
 
   const CONTINENT_SHAPES = {
-    north: [[70, 90], [520, 90], [580, 220], [520, 450], [160, 470], [70, 320]],
-    south: [[120, 510], [420, 510], [460, 790], [140, 820], [80, 670]],
-    europe: [[570, 100], [1020, 100], [1060, 360], [600, 380], [550, 250]],
-    africa: [[600, 430], [1060, 430], [1110, 730], [640, 810], [560, 620]],
-    asia: [[1040, 150], [1360, 190], [1380, 580], [1080, 760], [980, 470]],
+    north_america: [[60, 70], [480, 70], [530, 260], [470, 430], [220, 430], [70, 320]],
+    south_america: [[250, 430], [500, 430], [540, 760], [270, 790], [210, 600]],
+    europe: [[520, 100], [860, 100], [900, 340], [560, 380], [500, 220]],
+    africa: [[560, 360], [900, 360], [940, 760], [620, 790], [540, 560]],
+    asia: [[820, 90], [1360, 90], [1380, 520], [1010, 560], [780, 300]],
+    australia: [[1030, 520], [1330, 520], [1340, 810], [1040, 820]],
   };
 
   const CONTINENT_COLORS = {
-    north: '#4f79a4',
-    south: '#5f8793',
-    europe: '#8576a6',
-    africa: '#8d7f53',
-    asia: '#5d8e67',
+    north_america: '#06090f',
+    south_america: '#06090f',
+    europe: '#06090f',
+    africa: '#06090f',
+    asia: '#06090f',
+    australia: '#06090f',
   };
 
   const state = {
@@ -207,7 +246,8 @@
         leftWrap.appendChild(badge);
       }
       const right = document.createElement('span');
-      right.textContent = p.alive ? 'Alive' : 'Out';
+      const cardInfo = ` | Cards ${p.cards_count || 0}`;
+      right.textContent = (p.alive ? 'Alive' : 'Out') + cardInfo;
       right.style.color = p.alive ? '#74d680' : '#ff8b8b';
       li.style.borderColor = p.color;
       li.append(leftWrap, right);
@@ -271,6 +311,15 @@
     });
   }
 
+  function territoryLabel(name) {
+    const words = String(name || '').split(' ');
+    if (words.length === 1) return words[0];
+    if (words.length === 2 && words[0].length <= 7 && words[1].length <= 7) {
+      return `${words[0]} ${words[1]}`;
+    }
+    return words.map((w) => w[0]).join('');
+  }
+
   function continentPath(points) {
     return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ') + ' Z';
   }
@@ -318,17 +367,17 @@
       });
 
       const rect = svg('rect', {
-        x: -72, y: -42, rx: 16, ry: 16, width: 144, height: 84,
+        x: -58, y: -34, rx: 14, ry: 14, width: 116, height: 68,
         class: 'territory-core', fill: color,
       });
       const hit = svg('rect', {
-        x: -80, y: -50, rx: 20, ry: 20, width: 160, height: 100,
+        x: -66, y: -42, rx: 18, ry: 18, width: 132, height: 84,
         class: 'territory-hit',
       });
 
-      const name = svg('text', { x: 0, y: -10, class: 'territory-name' });
-      name.textContent = def.name;
-      const troops = svg('text', { x: 0, y: 26, class: 'territory-troops' });
+      const name = svg('text', { x: 0, y: -6, class: 'territory-name' });
+      name.textContent = territoryLabel(def.name);
+      const troops = svg('text', { x: 0, y: 22, class: 'territory-troops' });
       troops.textContent = String(terr.troops);
 
       g.append(rect, name, troops, hit);
